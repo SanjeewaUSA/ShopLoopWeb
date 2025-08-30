@@ -5,11 +5,11 @@ import {
   FaUsers, 
   FaHeadset, 
   FaChartBar, 
-  FaUser, 
-  FaCog, 
   FaBars, 
   FaTimes,
-  FaSignOutAlt
+  FaSignOutAlt,
+  FaUser,
+  FaCog
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -46,6 +46,8 @@ const Dashboard = () => {
     { id: 'users', label: 'Users', icon: <FaUsers />, path: '/dashboard/users' },
     { id: 'support', label: 'Support', icon: <FaHeadset />, path: '/dashboard/support' },
     { id: 'reports', label: 'Reports', icon: <FaChartBar />, path: '/dashboard/reports' },
+    { id: 'profile', label: 'Profile', icon: <FaUser />, path: '/dashboard/profile' },
+    { id: 'settings', label: 'Settings', icon: <FaCog />, path: '/dashboard/settings' },
   ];
 
   const renderContent = () => {
@@ -74,6 +76,22 @@ const Dashboard = () => {
             <h2>Reports</h2>
             <p>View analytics and generate reports.</p>
             {/* Add your reports content */}
+          </div>
+        );
+      case 'profile':
+        return (
+          <div className="dashboard-content">
+            <h2>Profile</h2>
+            <p>Manage your profile information and preferences.</p>
+            {/* Add your profile content */}
+          </div>
+        );
+      case 'settings':
+        return (
+          <div className="dashboard-content">
+            <h2>Settings</h2>
+            <p>Configure application settings and preferences.</p>
+            {/* Add your settings content */}
           </div>
         );
       default:
@@ -108,24 +126,20 @@ const Dashboard = () => {
         </div>
         
         <div className="header-right">
-          <div className="user-info">
-            <span className="user-email">{user?.email || 'User'}</span>
-            <span className="user-role">{user?.role || 'USER'}</span>
-          </div>
-          <div className="header-actions">
-            <button className="header-btn" aria-label="Profile">
-              <FaUser />
-            </button>
-            <button className="header-btn" aria-label="Settings">
-              <FaCog />
-            </button>
-            <button 
-              className="header-btn logout-btn" 
-              onClick={handleLogout}
-              aria-label="Logout"
-            >
-              <FaSignOutAlt />
-            </button>
+          <div className="user-section">
+            <div className="user-info">
+              <span className="user-email">{user?.email || 'User'}</span>
+            </div>
+            <div className="header-actions">
+              <button 
+                className="header-btn logout-btn" 
+                onClick={handleLogout}
+                aria-label="Logout"
+                title="Logout"
+              >
+                <FaSignOutAlt />
+              </button>
+            </div>
           </div>
         </div>
       </header>

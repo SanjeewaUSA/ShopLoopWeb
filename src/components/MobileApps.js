@@ -124,6 +124,17 @@ const MobileApps = () => {
     
     console.log('Extracted updated app data:', updatedApp);
     
+    // Validation: Check if activating this app would exceed the 6 active apps limit
+    const currentActiveCount = getActiveAppsCount();
+    const wasActive = selectedAppForEdit?.isActive || false;
+    const willBeActive = updatedApp.isActive;
+    
+    // If we're activating an inactive app and it would exceed the limit
+    if (!wasActive && willBeActive && currentActiveCount >= 6) {
+      toast.error('Cannot activate: Maximum 6 active apps limit reached. Deactivate another app first.');
+      return;
+    }
+    
     // Update the app in the existing list
     setMobileApps(prevApps => 
       prevApps.map(app => 
@@ -339,7 +350,6 @@ const MobileApps = () => {
                   {getActiveAppsCount()}/6
                 </span>
               </p>
-              <p className="apps-count">Total: {mobileApps.length}</p>
             </div>
             <button
               className={`create-app-btn ${!canCreateMoreActiveApps() ? 'disabled' : ''}`}
@@ -373,6 +383,8 @@ const MobileApps = () => {
             setSelectedAppForEdit(null);
           }}
           onSuccess={handleEditSuccess}
+          activeAppsCount={getActiveAppsCount()}
+          canActivateApp={canCreateMoreActiveApps() || !selectedAppForEdit.isActive}
         />
       )}
 

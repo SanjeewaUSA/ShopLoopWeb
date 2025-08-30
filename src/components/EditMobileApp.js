@@ -47,7 +47,7 @@ const useFormChangeDetection = (app, isActive, setHasChanges) => {
   }, [values, isActive, app, setHasChanges]);
 };
 
-const EditMobileApp = ({ app, onClose, onSuccess }) => {
+const EditMobileApp = ({ app, onClose, onSuccess, activeAppsCount = 0, canActivateApp = true }) => {
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isActive, setIsActive] = useState(app?.isActive || false);
@@ -79,6 +79,16 @@ const EditMobileApp = ({ app, onClose, onSuccess }) => {
 
   const handleSubmit = async (values, { setSubmitting, resetForm }) => {
     try {
+      // Enhanced validation before submission
+      // Check if activating this app would exceed the 6 active apps limit
+      if (isActive && !app?.isActive) {
+        // We're trying to activate an inactive app
+        if (activeAppsCount >= 6) {
+          toast.error('Cannot activate: Maximum 6 active apps limit reached. Deactivate another app first.');
+          return;
+        }
+      }
+      
       setIsSubmitting(true);
       
       // Prepare the payload for update
@@ -121,6 +131,16 @@ const EditMobileApp = ({ app, onClose, onSuccess }) => {
 
   const handleToggleActive = () => {
     const newStatus = !isActive;
+    
+    // Enhanced validation: Prevent activation if it would exceed the limit
+    if (newStatus && !app?.isActive) {
+      // We're trying to activate an inactive app
+      if (activeAppsCount >= 6) {
+        toast.error('Cannot activate: Maximum 6 active apps limit reached. Deactivate another app first.');
+        return;
+      }
+    }
+    
     setIsActive(newStatus);
     
     // Check if any changes exist after status change
@@ -175,6 +195,8 @@ const EditMobileApp = ({ app, onClose, onSuccess }) => {
             isSubmitting={isSubmitting}
             onClose={onClose}
             hasChanges={hasChanges}
+            activeAppsCount={activeAppsCount}
+            canActivateApp={canActivateApp}
           />
         </Formik>
       </div>
@@ -183,7 +205,7 @@ const EditMobileApp = ({ app, onClose, onSuccess }) => {
 };
 
 // Separate component to use Formik context
-const FormWithChangeDetection = ({ app, isActive, setHasChanges, onToggleActive, isSubmitting, onClose, hasChanges }) => {
+const FormWithChangeDetection = ({ app, isActive, setHasChanges, onToggleActive, isSubmitting, onClose, hasChanges, activeAppsCount, canActivateApp }) => {
   // Use the custom hook to detect form changes
   useFormChangeDetection(app, isActive, setHasChanges);
 
@@ -215,8 +237,10 @@ const FormWithChangeDetection = ({ app, isActive, setHasChanges, onToggleActive,
           <div className="toggle-container">
             <button
               type="button"
-              className={`toggle-btn ${isActive ? 'active' : 'inactive'}`}
+              className={`toggle-btn ${isActive ? 'active' : 'inactive'} ${activeAppsCount >= 6 && !app?.isActive ? 'disabled' : ''}`}
               onClick={onToggleActive}
+              disabled={activeAppsCount >= 6 && !app?.isActive}
+              title={activeAppsCount >= 6 && !app?.isActive ? 'Cannot activate: Maximum 6 active apps limit reached' : ''}
             >
               {isActive ? <FaToggleOn /> : <FaToggleOff />}
               <span>{isActive ? 'Active' : 'Inactive'}</span>
@@ -224,6 +248,18 @@ const FormWithChangeDetection = ({ app, isActive, setHasChanges, onToggleActive,
             <span className="toggle-description">
               {isActive ? 'App is currently active and visible to users' : 'App is currently inactive and hidden from users'}
             </span>
+            
+            {/* Warning message when trying to activate beyond limit */}
+            {activeAppsCount >= 6 && !app?.isActive && (
+              <div className="activation-warning">
+                <span className="warning-icon">⚠️</span>
+                <span className="warning-text">
+                  Cannot activate: You currently have {activeAppsCount}/6 active apps. 
+                  Deactivate another app first to activate this one.
+                </span>
+              </div>
+            )}
+            
             <div className="debug-info">
               <small>Original: {app?.isActive ? 'Active' : 'Inactive'} | Current: {isActive ? 'Active' : 'Inactive'} | Has Changes: {hasChanges ? 'Yes' : 'No'}</small>
             </div>
